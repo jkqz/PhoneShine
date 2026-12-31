@@ -35,6 +35,7 @@ public final class HostService extends Service implements HostServer.Listener {
     static volatile HostService live;
     static volatile String status = "", problem;
 
+    private final Handler main = new Handler(Looper.getMainLooper());
     private MediaProjection projection;
     private VirtualDisplay display;
     private HostServer server;
@@ -56,7 +57,6 @@ public final class HostService extends Service implements HostServer.Listener {
         try {
             Intent data = i.getParcelableExtra(DATA);
             projection = getSystemService(MediaProjectionManager.class).getMediaProjection(i.getIntExtra(RESULT, Activity.RESULT_CANCELED), data);
-            Handler main = new Handler(Looper.getMainLooper());
             projection.registerCallback(new MediaProjection.Callback() {
                 @Override public void onStop() { stopSelf(); }
             }, main);
@@ -106,9 +106,13 @@ public final class HostService extends Service implements HostServer.Listener {
     }
 
     private void status(String s) {
-        status = s;
-        if (live != null) getSystemService(NotificationManager.class).notify(1, note(s));
-        Controls.changed();
+        // Called from the network thread, which must not wait for Android.
+        main.post(() -> {
+            if (live == null) return;
+            status = s;
+            getSystemService(NotificationManager.class).notify(1, note(s));
+            Controls.changed();
+        });
     }
 
     @Override public void onConnected(int fps, int kbps, String address) {
