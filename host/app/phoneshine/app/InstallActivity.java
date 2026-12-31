@@ -46,7 +46,7 @@ public final class InstallActivity extends Activity {
         address.setOnClickListener(v -> { pick++; draw(); });
         Ui.add(l, Ui.text(this, "1. Connect the Vita to the same Wi-Fi as this phone, or to this phone's hotspot.\n"
                 + "2. Open VitaShell on the Vita. In the list of drives (ux0: and so on), press \u25CB to open the code scanner. If \u25CB is your confirm button, try \u2715.\n"
-                + "3. Point the Vita's back camera at the code and confirm the download, then the install.\n"
+                + "3. Point the Vita's back camera at the code (a phone's camera app will not work) and confirm the download, then the install.\n"
                 + "4. Keep this screen open until VitaShell has finished.", 15, Ui.TEXT), 18);
         ScrollView s = new ScrollView(this);
         s.addView(l, new FrameLayout.LayoutParams(-1, -2));

@@ -15,7 +15,9 @@ involved, not even to install it.
 2. Put the Vita on the same Wi-Fi as the phone, or on the phone's own hotspot.
 3. In PhoneShine on the phone, tap **Install on Vita**. A QR code appears.
 4. On the Vita, open VitaShell. In the list of drives, press ○ to open its QR scanner, and point the back camera at the code.
-   Confirm the download and the install.
+   Confirm the download and the install. Use VitaShell's scanner, not a camera app or a web browser.
+
+   Got a `.zip` instead? A browser downloaded it. It is the same file: rename it to `PhoneShine.vpk`, without unpacking it.
 
    No luck with the scanner? In VitaShell press Select to start its FTP server, then copy `PhoneShine.vpk` to `ux0:/download`
    with any FTP app on the phone, and open it there.
