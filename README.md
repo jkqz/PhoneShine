@@ -37,6 +37,20 @@ Pick one, on the phone:
 The layout for touch controls fits Roblox's standard buttons: left stick walks, right stick looks around, ✕ jumps, R taps the
 middle of the screen. **Edit button positions** lets you drag every control to where another game has it, on top of a screenshot.
 
+### Only a hotspot, no Wi-Fi
+
+Picture, sound and **touch controls** need no Wi-Fi network: join the Vita to the phone's hotspot and play.
+
+**Controller mode** needs one only to start Shizuku. Android refuses wireless debugging unless the phone has joined a Wi-Fi
+network, and its own hotspot does not count. So, once after each reboot:
+
+1. Join any Wi-Fi you trust: a friend's, or the hotspot of a second phone. The Vita does not need to be on it.
+2. In Developer options turn on USB debugging and Wireless debugging, start Shizuku, and allow controller mode in PhoneShine.
+3. Leave the Wi-Fi and turn on your hotspot. Shizuku should keep running until the phone restarts. Leave USB debugging on, and turn
+   on "Disable adb authorization timeout" if you have it.
+
+With no other network ever in reach, the only other ways to start Shizuku are a computer with a USB cable, or a rooted phone.
+
 ## Play
 
 1. Phone: open PhoneShine, tap **Start**, and allow sharing the whole screen.
@@ -51,6 +65,7 @@ L and R are L2 and R2 by default, and the rear touchpad is L1 and R1. Both can b
 
 * **The phone does not show up**: use the phone's hotspot (2.4 GHz; the Vita has no 5 GHz) with the Vita joined to it, or type the
   address the phone app shows. Guest and school Wi-Fi often stop devices from talking to each other.
+* **A VPN is on**: some VPNs also capture the traffic to your hotspot. Turn it off, or leave PhoneShine out of it in its settings.
 * **It stutters**: lower Picture quality to 3 or 4 Mbit/s, or Smoothness to 30 fps.
 * **The picture is black or has wrong colours**: change Picture mode on the Vita from A to B. Some apps, such as banking and films,
   forbid capture and always show black.

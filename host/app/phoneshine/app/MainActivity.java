@@ -74,6 +74,7 @@ public final class MainActivity extends Activity {
             s = HostService.status + (a.isEmpty() ? ".\nThis phone is not on Wi-Fi. Connect to Wi-Fi or turn on its hotspot."
                     : ".\nPhone address: " + String.join(" or ", a));
         } else s = "Off. Put the Vita on the same Wi-Fi as this phone, or on this phone's hotspot, then start.";
+        if (Net.vpn(this)) s += "\n\nA VPN is on. If the Vita cannot find or reach this phone, turn the VPN off, or leave PhoneShine out of it in the VPN's settings.";
         if (HostService.problem != null) s = HostService.problem + "\n\n" + s;
         status.setText(s);
         start.setText(on ? "Stop" : "Start");
@@ -85,8 +86,8 @@ public final class MainActivity extends Activity {
         int mode = Controls.mode();
         controlText.setText(mode == Controls.GAMEPAD ? "On: games see a real controller."
                 : mode == Controls.TOUCH ? "On: the Vita's sticks and buttons press the phone's on-screen controls."
-                : "Off. The picture will work, but the Vita cannot control the phone yet.\n\nTouch controls work on any phone. "
-                + "Controller mode feels better in games that support a gamepad, and needs the free Shizuku app.");
+                : "Off. The picture will work, but the Vita cannot control the phone yet.\n\nTouch controls work on any phone, and with only a hotspot. "
+                + "Controller mode feels better in games that support a gamepad, and needs the free Shizuku app, which has to be started on a Wi-Fi network once after each reboot.");
         touchButton.setVisibility(touch || shell ? View.GONE : View.VISIBLE);
         padButton.setVisibility(shell ? View.GONE : View.VISIBLE);
         padButton.setText(!Controls.shizukuInstalled() ? "Get Shizuku for controller mode"
@@ -164,8 +165,21 @@ public final class MainActivity extends Activity {
             catch (android.content.ActivityNotFoundException ignored) { }
         } else if (Controls.shizukuRunning()) Controls.askShizuku();
         else {
-            Intent i = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
-            if (i != null) startActivity(i);
+            boolean wifi = Net.onWifi(this);
+            AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle(wifi ? "Start Shizuku" : "Shizuku needs Wi-Fi to start")
+                    .setMessage((wifi ? "" : "This phone is not joined to a Wi-Fi network. Its own hotspot does not count: Android refuses wireless debugging without one.\n\n")
+                            + "1. " + (wifi ? "" : "Join any Wi-Fi you trust, such as a friend's or another phone's hotspot. The Vita does not need to be on it.\n2. ")
+                            + "In Developer options, turn on USB debugging and Wireless debugging. Then start Shizuku.\n" + (wifi ? "2. " : "3. ")
+                            + "Come back here and tap \"Allow controller mode\".\n" + (wifi ? "3. " : "4. ")
+                            + "Now you can leave the Wi-Fi and turn on the hotspot for the Vita. Shizuku should keep running until the phone restarts, if USB debugging stays on.")
+                    .setPositiveButton("Open Shizuku", (d, w) -> openShizuku());
+            if (!wifi && TouchService.live == null) b.setNeutralButton("Use touch controls", (d, w) -> touch());
+            b.setNegativeButton("Cancel", null).show();
         }
+    }
+
+    private void openShizuku() {
+        Intent i = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
+        if (i != null) startActivity(i);
     }
 }

@@ -1,5 +1,9 @@
 package phoneshine.app;
 
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -20,5 +24,20 @@ final class Net {
         } catch (Exception ignored) { }
         own.addAll(wifi);
         return own;
+    }
+
+    /** Joined to a Wi-Fi network. The phone's own hotspot does not count, for Android's wireless debugging either. */
+    static boolean onWifi(Context c) { return has(c, NetworkCapabilities.TRANSPORT_WIFI); }
+    static boolean vpn(Context c) { return has(c, NetworkCapabilities.TRANSPORT_VPN); }
+
+    private static boolean has(Context c, int transport) {
+        ConnectivityManager m = c.getSystemService(ConnectivityManager.class);
+        for (Network n : m.getAllNetworks()) {
+            NetworkCapabilities k = m.getNetworkCapabilities(n);
+            // A VPN also reports the network that it runs over.
+            if (k != null && k.hasTransport(transport)
+                    && (transport == NetworkCapabilities.TRANSPORT_VPN || !k.hasTransport(NetworkCapabilities.TRANSPORT_VPN))) return true;
+        }
+        return false;
     }
 }

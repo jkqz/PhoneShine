@@ -21,6 +21,7 @@ public final class LayoutActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Controls.init(this); // Android may bring back this screen alone, after it closed the app in the background
         editor = new Editor(this);
         setContentView(editor);
     }
