@@ -20,6 +20,9 @@ final class Video {
     private final HostServer server;
     private final Thread thread;
     private volatile boolean stop;
+    private final Object lock = new Object();
+    private boolean closed;
+    private long lastNudge = System.nanoTime();
     private volatile long lastOut = System.nanoTime();
 
     Video(VirtualDisplay d, HostServer s, int fps, int kbps) throws Exception {
@@ -75,7 +78,10 @@ final class Video {
 
     void keyFrame() {
         set(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
-        if (System.nanoTime() - lastOut > 250000000L) { // still picture: make Android draw it once more
+        synchronized (lock) {
+            long now = System.nanoTime();
+            if (closed || now - lastOut < 250000000L || now - lastNudge < 1000000000L) return;
+            lastNudge = now; // still picture: make Android draw it once more
             display.setSurface(null);
             display.setSurface(surface);
         }
@@ -132,7 +138,11 @@ final class Video {
     void close() {
         stop = true;
         try { thread.join(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        display.setSurface(null);
+        // Android 14 itself crashes, and restarts the phone's whole interface, if a display is ever given a released surface.
+        synchronized (lock) {
+            closed = true;
+            display.setSurface(null);
+        }
         try { codec.stop(); } catch (IllegalStateException ignored) { }
         codec.release();
         surface.release();
